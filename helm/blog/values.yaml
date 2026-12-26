@@ -64,7 +64,7 @@ image:
     tagProd: prod
     pullPolicy: IfNotPresent
   nginx:
-    repository: docker.1ms.run/library/nginx
+    repository: cfff66344f4bb65cbbad999aa0376876.d.1ms.run/library/nginx
     tag: "1.27"
     pullPolicy: IfNotPresent
 
@@ -91,16 +91,33 @@ env:
   APP_ENV: local
   APP_DEBUG: "true"
   APP_URL: http://blog.localhost
+  APP_KEY: base64:dg3cN0HMd9Mx3q6N/m2dtu8FUQvUhnbanU2D6xLBuao=
   LOG_CHANNEL: stderr
   DB_CONNECTION: mysql
-  DB_HOST: 192.168.1.100
+  DB_HOST: devx-mariadb.local-dev.svc.cluster.local
   DB_PORT: "3306"
   DB_DATABASE: blog
   DB_USERNAME: root
   DB_PASSWORD: "123456"
   SESSION_DRIVER: database
-  CACHE_STORE: database
+  CACHE_STORE: redis
   QUEUE_CONNECTION: database
+  REDIS_CLIENT: phpredis
+  # 访问 redis-lab 命名空间的 redis-cluster，必须写 FQDN：
+  #   <service>.<namespace>.svc.cluster.local
+  # 用 headless service：redis-cluster 有 8 个 Pod（4 主 4 从），RedisCluster 拿
+  # 其中一个做种子后会自己跑 CLUSTER SLOTS 发现全部节点，persistent rerouting
+  # 直连 Pod IP，所以 redis-lab 的 ClusterIP service 只在握手时用到一次。
+  REDIS_HOST: redis-cluster-headless.redis-lab.svc.cluster.local
+  # 注意：这个 chart 把所有 env 都过一遍 quote，写 `null` 会被渲染成字符串
+  # "null"；redis-cluster 安装时 usePassword=false，必须留空串。
+  REDIS_PASSWORD: ""
+  REDIS_PORT: "6379"
+  # 非 0 即视为 Redis Cluster 模式：config/database.php 据此生成 clusters 段，
+  # 用 phpredis 的 RedisCluster 客户端。关掉它就退回单实例 Redis。
+  REDIS_CLUSTER_MODE: "1"
+  # Redis Cluster 只有 db0，不支持 SELECT；cache 与 default 靠 prefix 区分。
+  REDIS_CACHE_DB: "0"
 
 resources:
   nginx:

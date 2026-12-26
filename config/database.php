@@ -3,6 +3,55 @@
 use Illuminate\Support\Str;
 use Pdo\Mysql;
 
+// ---------------------------------------------------------------------------
+// Redis 连接形态：单实例 vs Redis Cluster
+//
+//   REDIS_CLUSTER_MODE 非空 → Redis Cluster（phpredis 的 RedisCluster 客户端）
+//   REDIS_CLUSTER_MODE 为空 → 单实例 Redis
+//
+// 为什么必须二选一、不能同时写：
+// Illuminate\Redis\RedisManager::connection() 的顺序是「先找同名的单连接配置
+// $config[$name]，找不到才退到 $config['clusters'][$name]」。只要 default 这个
+// 单连接还在，clusters 段就永远不会被用到。
+//
+// Redis Cluster 的两个硬限制：
+//   1. 只有 db0，不支持 SELECT，所以两边 database 都写 0，靠 options.prefix
+//      和 cache.php 的 prefix 区分缓存。
+//   2. 需要至少一个存活的种子节点，之后 phpredis 自己跑 CLUSTER SLOTS 发现
+//      全部分片，后续请求直连 master 的 Pod IP（不再走 DNS 解析的那个地址）。
+// ---------------------------------------------------------------------------
+$redisNode = [
+    'host' => env('REDIS_HOST', '127.0.0.1'),
+    'username' => env('REDIS_USERNAME'),
+    'password' => env('REDIS_PASSWORD'),
+    'port' => env('REDIS_PORT', '6379'),
+    'max_retries' => env('REDIS_MAX_RETRIES', 3),
+    'backoff_algorithm' => env('REDIS_BACKOFF_ALGORITHM', 'decorrelated_jitter'),
+    'backoff_base' => env('REDIS_BACKOFF_BASE', 100),
+    'backoff_cap' => env('REDIS_BACKOFF_CAP', 1000),
+];
+
+$redisConnections = env('REDIS_CLUSTER_MODE')
+    ? [
+        'clusters' => [
+            // 这里对应 RedisCluster::__construct 的 timeout / read_timeout /
+            // persistent / password 四个参数。PhpRedisConnector 的集群分支不会
+            // 像单连接那样默认给 10s 超时，不写就是 0（无限等待），
+            // Redis 挂掉时整个 HTTP 请求会卡死。
+            'options' => [
+                'timeout' => (float) env('REDIS_TIMEOUT', 2),
+                'read_timeout' => (float) env('REDIS_READ_TIMEOUT', 2),
+                'persistent' => env('REDIS_PERSISTENT', false),
+            ],
+            'default' => [$redisNode + ['database' => '0']],
+            'cache' => [$redisNode + ['database' => '0']],
+        ],
+    ]
+    : [
+        'default' => $redisNode + ['database' => env('REDIS_DB', '0')],
+        'cache' => $redisNode + ['database' => env('REDIS_CACHE_DB', '1')],
+    ];
+
 return [
 
     /*
@@ -143,7 +192,7 @@ return [
     |
     */
 
-    'redis' => [
+    'redis' => array_merge([
 
         'client' => env('REDIS_CLIENT', 'phpredis'),
 
@@ -153,32 +202,6 @@ return [
             'persistent' => env('REDIS_PERSISTENT', false),
         ],
 
-        'default' => [
-            'url' => env('REDIS_URL'),
-            'host' => env('REDIS_HOST', '127.0.0.1'),
-            'username' => env('REDIS_USERNAME'),
-            'password' => env('REDIS_PASSWORD'),
-            'port' => env('REDIS_PORT', '6379'),
-            'database' => env('REDIS_DB', '0'),
-            'max_retries' => env('REDIS_MAX_RETRIES', 3),
-            'backoff_algorithm' => env('REDIS_BACKOFF_ALGORITHM', 'decorrelated_jitter'),
-            'backoff_base' => env('REDIS_BACKOFF_BASE', 100),
-            'backoff_cap' => env('REDIS_BACKOFF_CAP', 1000),
-        ],
-
-        'cache' => [
-            'url' => env('REDIS_URL'),
-            'host' => env('REDIS_HOST', '127.0.0.1'),
-            'username' => env('REDIS_USERNAME'),
-            'password' => env('REDIS_PASSWORD'),
-            'port' => env('REDIS_PORT', '6379'),
-            'database' => env('REDIS_CACHE_DB', '1'),
-            'max_retries' => env('REDIS_MAX_RETRIES', 3),
-            'backoff_algorithm' => env('REDIS_BACKOFF_ALGORITHM', 'decorrelated_jitter'),
-            'backoff_base' => env('REDIS_BACKOFF_BASE', 100),
-            'backoff_cap' => env('REDIS_BACKOFF_CAP', 1000),
-        ],
-
-    ],
+    ], $redisConnections),
 
 ];
