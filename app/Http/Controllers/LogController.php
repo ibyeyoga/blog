@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Services\LogService;
 use Illuminate\Support\Facades\Gate;
 
@@ -34,6 +33,15 @@ class LogController extends Controller
         }
 
         $logs = $this->logService->list();
-        return view('logs.list', compact('logs'));
+
+        return inertia('Log/List', [
+            'data' => $logs->items(),
+            'pagination' => [
+                'current_page' => $logs->currentPage(),
+                'last_page' => $logs->lastPage(),
+                'total' => $logs->total(),
+                'per_page' => $logs->perPage(),
+            ],
+        ]);
     }
 }

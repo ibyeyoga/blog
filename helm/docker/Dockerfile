@@ -18,7 +18,7 @@
 # ============================================================================
 
 # ---------- 阶段 1a：vendor（本地开发，含开发依赖）----------
-FROM docker.1ms.run/library/composer:2 AS vendor-dev
+FROM library/composer:2 AS vendor-dev
 WORKDIR /app
 COPY composer.json composer.lock ./
 # packagist 官方源在国内极慢（含 dev 依赖有 100+ 个包，能跑十几分钟）。
@@ -35,7 +35,7 @@ RUN --mount=type=cache,target=/tmp/composer-cache \
         --no-scripts
 
 # ---------- 阶段 1b：vendor（生产，不含开发依赖）----------
-FROM docker.1ms.run/library/composer:2 AS vendor-prod
+FROM library/composer:2 AS vendor-prod
 WORKDIR /app
 COPY composer.json composer.lock ./
 RUN composer config -g repo.packagist composer https://mirrors.cloud.tencent.com/composer/
@@ -49,7 +49,7 @@ RUN --mount=type=cache,target=/tmp/composer-cache \
         --no-scripts
 
 # ---------- 阶段 2：前端产物 ----------
-FROM docker.1ms.run/library/node:20-alpine AS assets
+FROM library/node:20-alpine AS assets
 WORKDIR /app
 # .npmrc 一起拷进来，里面通常配了国内 npm 源
 COPY package.json package-lock.json vite.config.js .npmrc ./
@@ -78,7 +78,14 @@ RUN mkdir -p \
 # ---------- 阶段 4：dev —— 运行环境 + 含 dev 依赖的 vendor ----------
 FROM runtime AS dev
 
+# 从构建过程中拷 vendor
 COPY --from=vendor-dev --chown=www-data:www-data /app/vendor /var/www/html/vendor/
+
+# 对于从构建过程中拷 vendor，可能会因为网络问题报错，可以用命令↓
+# docker build --target dev -t blog-php:dev -f helm/docker/Dockerfile . --build-context vendor-dev=d:/gits/blog/vendor
+# 配合↓
+# COPY --from=vendor-dev --chown=www-data:www-data / /var/www/html/vendor/
+# 将本地的 vendor 拷进来，不用再跑 composer install
 
 # ---------- 阶段 5：prod —— 运行环境 + vendor + 代码 + 前端产物 ----------
 FROM runtime AS prod

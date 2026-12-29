@@ -21,7 +21,7 @@ class PostService
 
     public function list()
     {
-        return $this->postRepository->paginate();
+        return $this->postRepository->orderBy('created_at', 'desc')->paginate();
     }
 
     public function createOrUpdate(Post|string $post, $data = [])
