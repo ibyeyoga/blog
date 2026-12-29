@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, router } from '@inertiajs/react';
 import CommonList from '@/react/Components/List';
+import { ConfirmModal } from '@/react/Components/ConfirmModal';
 
 // 日期格式化
 function formatDateTime(value) {
@@ -30,11 +31,11 @@ export default function PostList({ canSeeOwner, createUrl, keyword, posts, pagin
     }, [kw]);
 
     // 删除交给 Inertia：服务端 redirect()->with('message') 会自动刷新共享 flash
-    const confirmDelete = () => {
-        if (!pendingDelete) return;
+    const confirmDelete = (post = pendingDelete) => {
+        if (!post) return;
         setDeleteError('');
         setDeleting(true);
-        router.post(`/post/del/${pendingDelete.id}`, {}, {
+        router.post(`/post/del/${post.id}`, {}, {
             preserveScroll: true,
             onError: () => setDeleteError({ message: '删除失败', type: 'error' }),
             onFinish: () => {
@@ -55,6 +56,7 @@ export default function PostList({ canSeeOwner, createUrl, keyword, posts, pagin
             label: '操作',
             render: (_, post) => (
                 <>
+                    <Link href={`/post/show/${post.id}?preview=1`} className="btn btn-sm btn-secondary me-1">预览</Link>
                     <Link href={`/post/edit/${post.id}`} className="btn btn-sm btn-primary me-1">编辑</Link>
                     <button
                         type="button"
@@ -90,44 +92,18 @@ export default function PostList({ canSeeOwner, createUrl, keyword, posts, pagin
             />
 
             {pendingDelete && (
-                <div
-                    className="modal d-block"
-                    tabIndex="-1"
-                    style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }}
+                <ConfirmModal
+                    passThroughData={pendingDelete}
                     onClick={() => !deleting && setPendingDelete(null)}
-                >
-                    <div className="modal-dialog modal-dialog-centered" onClick={(e) => e.stopPropagation()}>
-                        <div className="modal-content">
-                            <div className="modal-header">
-                                <h5 className="modal-title">确认删除</h5>
-                                <button
-                                    type="button"
-                                    className="btn-close"
-                                    aria-label="关闭"
-                                    disabled={deleting}
-                                    onClick={() => setPendingDelete(null)}
-                                />
-                            </div>
-                            <div className="modal-body">
-                                确定要删除帖子 <strong>「{pendingDelete.title}」</strong> 吗？此操作不可撤销。
-                            </div>
-                            <div className="modal-footer">
-                                <button
-                                    type="button"
-                                    className="btn btn-secondary"
-                                    disabled={deleting}
-                                    onClick={() => setPendingDelete(null)}
-                                >取消</button>
-                                <button
-                                    type="button"
-                                    className="btn btn-danger"
-                                    disabled={deleting}
-                                    onClick={confirmDelete}
-                                >{deleting ? '删除中...' : '确认删除'}</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                    onCancel={() => !deleting && setPendingDelete(null)}
+                    onConfirm={confirmDelete}
+                    loading={deleting}
+                    modalSetting={{
+                        title: '确认删除',
+                        message: `确定要删除帖子「${pendingDelete.title}」吗？此操作不可撤销。`,
+                        confirmText: deleting ? '删除中...' : '确认删除',
+                    }}
+                />
             )}
         </>
     );

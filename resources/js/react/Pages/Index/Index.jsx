@@ -6,7 +6,8 @@ const Index = () => {
 
     return (
         <>
-            <h1>{helloText}</h1>  
+            <h1>{helloText}</h1>
+            
         </>
     );
 }

@@ -11,6 +11,7 @@ Route::controller(App\Http\Controllers\PostController::class)->prefix('post')->g
     Route::get('/edit/{id?}', 'edit')->name('post.edit');
     Route::post('/post', 'post')->name('post.post');
     Route::post('/del/{post}', 'del')->name('post.del');
+    Route::get('/show/{id}', 'show')->name('post.show');
 });
 
 

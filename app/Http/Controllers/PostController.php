@@ -16,7 +16,7 @@ class PostController extends Controller
     public function __construct(PostService $postService)
     {
         $this->postService = $postService;
-        $this->middleware('auth');
+        $this->middleware('auth')->except('show');
         $this->middleware('operationCatch')->only(['post', 'del']);
     }
 
@@ -78,5 +78,13 @@ class PostController extends Controller
     {
         $flag = $this->postService->delete($post);
         return redirect()->route('post.list')->with('message', $flag ? '删除成功' : '删除失败');
+    }
+
+    public function show(Request $request, $id = -1) {
+        $post = $this->postService->get($id);
+        return Inertia::render('Post/Show', [
+            'post' => $post,
+            'isPreview' => $request->user() !== null && $request->boolean('preview'),
+        ]);
     }
 }
