@@ -1,0 +1,181 @@
+.postShowPage { width: 100%; }
+
+.postShowCard {
+    border: 0;
+    border-radius: 14px;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+    background: #fff;
+    padding: 1.5rem 1.75rem;
+}
+
+.postShowTitle {
+    font-weight: 700;
+    line-height: 1.35;
+    margin-bottom: .75rem;
+    text-align: center;
+}
+
+.postShowMeta {
+    color: #64748b;
+    font-size: .875rem;
+    margin-bottom: 1.75rem;
+    text-align: center;
+}
+
+.postShowPage :global(.markdown-body) {
+    font-size: 1rem;
+    line-height: 1.8;
+}
+
+/* 与 Crepe 编辑器 CodeMirror oneDark 代码块保持一致 */
+.postShowPage :global(.markdown-body) .codeBlock {
+    margin: 1rem 0;
+    border-radius: 8px;
+    background: #282c34;
+    overflow-x: auto;
+}
+
+.postShowPage :global(.markdown-body) .codeBlock pre {
+    display: flex;
+    align-items: stretch;
+    margin: 0;
+    padding: 12px 20px 16px 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    overflow: visible;
+    font-family: 'Space Mono', 'Fira Code', Menlo, Monaco, 'Courier New', Courier, monospace;
+    font-size: 16px;
+    line-height: 1.4;
+    color: #abb2bf;
+}
+
+.postShowPage :global(.markdown-body) .codeBlock code {
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    color: inherit;
+    white-space: pre;
+}
+
+.postShowPage :global(.markdown-body) .codeBlock .codeBlockGutter {
+    position: sticky;
+    left: 0;
+    flex: 0 0 auto;
+    padding: 0 10px 0 13px;
+    background: #282c34;
+    text-align: right;
+    color: #7d8799;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.postShowPage :global(.markdown-body) .codeBlock :global(.hljs-comment),
+.postShowPage :global(.markdown-body) .codeBlock :global(.hljs-quote) {
+    color: #7d8799;
+    font-style: normal;
+}
+
+.postShowPage :global(.markdown-body) .codeBlock :global(.hljs-literal) {
+    color: #d19a66;
+}
+
+@media (max-width: 767.98px) {
+    .postShowCard { padding: 1rem; }
+    .postShowPage :global(.markdown-body) .codeBlock pre { font-size: 14px; }
+}
+
+[data-bs-theme="dark"] .postShowCard {
+    background: #0d1117;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, .45);
+}
+
+[data-bs-theme="light"] .postShowPage :global(.markdown-body) {
+    color-scheme: light;
+    --bgColor-default: #ffffff;
+    --bgColor-muted: #f6f8fa;
+    --bgColor-neutral-muted: #818b981f;
+    --fgColor-default: #1f2328;
+    --fgColor-muted: #59636e;
+    --fgColor-accent: #0969da;
+    --borderColor-default: #d1d9e0;
+    --borderColor-muted: #d1d9e0b3;
+    --color-prettylights-syntax-comment: #59636e;
+    --color-prettylights-syntax-constant: #0550ae;
+    --color-prettylights-syntax-entity: #6639ba;
+    --color-prettylights-syntax-entity-tag: #0550ae;
+    --color-prettylights-syntax-keyword: #cf222e;
+    --color-prettylights-syntax-string: #0a3069;
+    --color-prettylights-syntax-string-regexp: #116329;
+    --color-prettylights-syntax-variable: #953800;
+    --color-prettylights-syntax-markup-heading: #0550ae;
+    --color-prettylights-syntax-markup-list: #3b2300;
+    --color-prettylights-syntax-markup-bold: #1f2328;
+    --color-prettylights-syntax-markup-italic: #1f2328;
+}
+
+[data-bs-theme="dark"] .postShowPage :global(.markdown-body) {
+    color-scheme: dark;
+    --bgColor-default: #0d1117;
+    --bgColor-muted: #151b23;
+    --bgColor-neutral-muted: #656c7633;
+    --fgColor-default: #f0f6fc;
+    --fgColor-muted: #9198a1;
+    --fgColor-accent: #4493f8;
+    --borderColor-default: #3d444d;
+    --borderColor-muted: #3d444db3;
+    --color-prettylights-syntax-comment: #9198a1;
+    --color-prettylights-syntax-constant: #79c0ff;
+    --color-prettylights-syntax-entity: #d2a8ff;
+    --color-prettylights-syntax-entity-tag: #7ee787;
+    --color-prettylights-syntax-keyword: #ff7b72;
+    --color-prettylights-syntax-string: #a5d6ff;
+    --color-prettylights-syntax-string-regexp: #7ee787;
+    --color-prettylights-syntax-variable: #ffa657;
+    --color-prettylights-syntax-markup-heading: #1f6feb;
+    --color-prettylights-syntax-markup-list: #f2cc60;
+    --color-prettylights-syntax-markup-bold: #f0f6fc;
+    --color-prettylights-syntax-markup-italic: #f0f6fc;
+}
+
+[data-bs-theme="dark"] .postShowTitle { color: #e6edf3; }
+[data-bs-theme="dark"] .postShowMeta { color: #8b949e; }
+
+[data-bs-theme="dark"] .postShowPage :global(.btn-light) {
+    background-color: #21262d;
+    border-color: #30363d;
+    color: #e6edf3;
+}
+
+[data-bs-theme="light"] .postShowPage :global(.markdown-alert) {
+    --color-border-default: #d0d7de;
+    --color-accent-fg: #0969da;
+    --color-accent-emphasis: #0969da;
+    --color-danger-fg: #d1242f;
+    --color-danger-emphasis: #cf222e;
+    --color-attention-fg: #9a6700;
+    --color-attention-emphasis: #9e6a03;
+    --color-done-fg: #8250df;
+    --color-done-emphasis: #8957e5;
+    --color-success-fg: #1a7f37;
+    --color-success-emphasis: #1f883d;
+}
+
+[data-bs-theme="dark"] .postShowPage :global(.markdown-alert) {
+    --color-border-default: #30363d;
+    --color-accent-fg: #b98cff;
+    --color-accent-emphasis: #8957e5;
+    --color-danger-fg: #f85149;
+    --color-danger-emphasis: #da3633;
+    --color-attention-fg: #d29922;
+    --color-attention-emphasis: #9e6a03;
+    --color-done-fg: #a371f7;
+    --color-done-emphasis: #8957e5;
+    --color-success-fg: #3fb950;
+    --color-success-emphasis: #238636;
+}

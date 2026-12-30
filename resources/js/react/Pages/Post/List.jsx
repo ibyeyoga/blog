@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, router } from '@inertiajs/react';
 import CommonList from '@/react/Components/List';
-import { ConfirmModal } from '@/react/Components/ConfirmModal';
+import ConfirmModal from '@/react/Components/ConfirmModal';
+import { excerpt } from '@/react/Utils/markdown';
 
 // 日期格式化
 function formatDateTime(value) {
@@ -48,7 +49,7 @@ export default function PostList({ canSeeOwner, createUrl, keyword, posts, pagin
     const columns = [
         { key: 'id', label: 'ID' },
         { key: 'title', label: '标题' },
-        { key: 'content', label: '内容', render: (value) => value?.slice(0, 50) },
+        { key: 'content', label: '内容', render: (value) => excerpt(value, 50) },
         { key: 'owner_name', label: '作者', canSee: () => canSeeOwner },
         { key: 'created_at', label: '创建时间', render: (value) => formatDateTime(value) },
         {
@@ -83,7 +84,7 @@ export default function PostList({ canSeeOwner, createUrl, keyword, posts, pagin
                 toolbar={
                     <input
                         className="form-control mb-3"
-                        placeholder="搜索标题或内容（服务端查询）"
+                        placeholder="搜索标题或内容"
                         value={kw}
                         onChange={(e) => setKw(e.target.value)}
                     />

@@ -1,46 +1,53 @@
-import React from 'react';
 import { Head, Link } from '@inertiajs/react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { remarkAlert } from 'remark-github-blockquote-alert';
+import hljs from 'highlight.js/lib/common';
 import 'github-markdown-css';
 import 'remark-github-blockquote-alert/alert.css';
+import 'highlight.js/styles/atom-one-dark.css';
+import { rehypeMilkdownEmptyLines } from '@/react/Utils/markdown';
+import styles from './Show.module.css';
 
-const showStyles = `
-    .post-show-page { max-width: 1080px; margin: 0 auto; }
-    .post-show-card {
-        border: 0;
-        border-radius: 14px;
-        box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
-        background: #fff;
-        padding: 2.25rem 2.75rem;
-    }
-    .post-show-title { font-weight: 700; line-height: 1.35; margin-bottom: .75rem; }
-    .post-show-meta { color: #64748b; font-size: .875rem; margin-bottom: 1.75rem; }
-    .post-show-page .markdown-body { font-size: 1rem; line-height: 1.8; }
-    .post-show-page .markdown-body pre { border-radius: 8px; }
-    @media (max-width: 767.98px) { .post-show-card { padding: 1.5rem 1.25rem; } }
-    @media (prefers-color-scheme: dark) {
-        body { background-color: #0d1117; color: #e6edf3; }
-        .post-show-card { background: #0d1117; box-shadow: 0 8px 30px rgba(0, 0, 0, .45); }
-        .post-show-title { color: #e6edf3; }
-        .post-show-meta { color: #8b949e; }
-        .post-show-page .btn-light { background-color: #21262d; border-color: #30363d; color: #e6edf3; }
-    }
-`;
+function getText(node) {
+    if (typeof node === 'string' || typeof node === 'number') return String(node);
+    if (Array.isArray(node)) return node.map(getText).join('');
+    return node?.props?.children ? getText(node.props.children) : '';
+}
 
-// 兼容历史数据里可能存下的字面 <br />，统一转成 markdown 换行
-function normalizeContent(content) {
-    return (content ?? '').replace(/<br\s*\/?>/gi, '\n\n');
+function escapeHtml(text) {
+    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// 同步高亮 + 行号槽，风格对齐 Crepe 编辑器的 CodeMirror oneDark
+function CodeBlock({ children }) {
+    const codeElement = Array.isArray(children) ? children[0] : children;
+    const lang = /language-([\w-]+)/.exec(codeElement?.props?.className ?? '')?.[1]?.toLowerCase() ?? '';
+    const code = getText(children).replace(/\n$/, '');
+    const html = lang && hljs.getLanguage(lang)
+        ? hljs.highlight(code, { language: lang, ignoreIllegals: true }).value
+        : escapeHtml(code);
+    const lineNumbers = Array.from({ length: code.split('\n').length }, (_, i) => i + 1).join('\n');
+
+    return (
+        <div className={styles.codeBlock}>
+            <pre>
+                <code className={styles.codeBlockGutter} aria-hidden="true">{lineNumbers}</code>
+                <code
+                    className={`hljs${lang ? ` language-${lang}` : ''}`}
+                    dangerouslySetInnerHTML={{ __html: html }}
+                />
+            </pre>
+        </div>
+    );
 }
 
 export default function PostShow({ post, isPreview = false }) {
     return (
         <>
             <Head title={post?.title ?? '文章详情'} />
-            <style>{showStyles}</style>
 
-            <div className="post-show-page py-3">
+            <div className={`${styles.postShowPage} py-3`}>
                 {isPreview && (
                     <div className="mb-3">
                         <Link href="/post/list" className="btn btn-sm btn-light border">
@@ -49,11 +56,11 @@ export default function PostShow({ post, isPreview = false }) {
                     </div>
                 )}
 
-                <article className="post-show-card">
+                <article className={styles.postShowCard}>
                     {post ? (
                         <>
-                            <h1 className="post-show-title">{post.title}</h1>
-                            <div className="post-show-meta">
+                            <h1 className={styles.postShowTitle}>{post.title}</h1>
+                            <div className={styles.postShowMeta}>
                                 {post.owner_name && <span className="me-3">作者：{post.owner_name}</span>}
                                 {post.created_at && (
                                     <span>{new Date(post.created_at).toLocaleDateString('zh-CN')}</span>
@@ -62,8 +69,10 @@ export default function PostShow({ post, isPreview = false }) {
                             <div className="markdown-body">
                                 <ReactMarkdown
                                     remarkPlugins={[remarkGfm, remarkAlert]}
+                                    rehypePlugins={[rehypeMilkdownEmptyLines]}
+                                    components={{ pre: CodeBlock }}
                                 >
-                                    {normalizeContent(post.content)}
+                                    {post.content}
                                 </ReactMarkdown>
                             </div>
                         </>

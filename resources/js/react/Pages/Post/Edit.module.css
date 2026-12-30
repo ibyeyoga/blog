@@ -1,0 +1,106 @@
+.postEditPage { width: 100%; }
+
+.postEditCard {
+    border: 0;
+    border-radius: 14px;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+}
+
+.postEditCard :global(.card-body) {
+    padding: 1.25rem 1.5rem;
+}
+
+.postEditLabel {
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: .5rem;
+}
+
+.postEditInput {
+    border-radius: 10px;
+    border-color: #dbe2ea;
+    padding: .65rem .9rem;
+    box-shadow: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.postEditInput:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 .2rem rgba(13, 110, 253, .12);
+}
+
+.postEditEditor {
+    position: relative;
+    z-index: 1;
+    border: 1px solid #dbe2ea;
+    border-radius: 10px;
+    overflow: visible;
+    background: #fff;
+}
+
+.postEditEditor :global(.milkdown),
+.postEditEditor :global(.milkdown .editor) {
+    min-height: 420px;
+}
+
+.postEditEditor :global(.milkdown) {
+    border-radius: 10px;
+}
+
+.postEditEditor :global(.milkdown .editor) {
+    padding: 1rem 1.25rem;
+}
+
+.postEditFooter {
+    border-top: 1px solid #eef1f5;
+    padding: .9rem 1.5rem;
+    background: #fafbfc;
+    border-bottom-left-radius: 14px;
+    border-bottom-right-radius: 14px;
+}
+
+@media (max-width: 767.98px) {
+    .postEditCard :global(.card-body) { padding: 1rem; }
+    .postEditFooter { padding: .85rem 1rem; }
+}
+
+[data-bs-theme="dark"] .postEditCard {
+    background: #161b22;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, .45);
+}
+
+[data-bs-theme="dark"] .postEditLabel { color: #c9d1d9; }
+
+[data-bs-theme="dark"] .postEditInput {
+    background-color: #0d1117;
+    border-color: #30363d;
+    color: #e6edf3;
+}
+
+[data-bs-theme="dark"] .postEditInput::placeholder { color: #6e7681; }
+
+[data-bs-theme="dark"] .postEditInput:focus {
+    border-color: #a371f7;
+    box-shadow: 0 0 0 .2rem rgba(185, 140, 255, .18);
+}
+
+[data-bs-theme="dark"] .postEditEditor {
+    background: #0d1117;
+    border-color: #30363d;
+}
+
+[data-bs-theme="dark"] .postEditFooter {
+    background: #161b22;
+    border-top-color: #30363d;
+}
+
+[data-bs-theme="dark"] .postEditPage :global(.btn-light),
+[data-bs-theme="dark"] .postEditPage :global(.btn-outline-secondary) {
+    background-color: #21262d;
+    border-color: #30363d;
+    color: #e6edf3;
+}
+
+[data-bs-theme="dark"] .postEditPage :global(.text-secondary) {
+    color: #8b949e !important;
+}

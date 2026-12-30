@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
+use Inertia\Inertia;
 
 class LoginController extends Controller
 {
@@ -26,6 +27,12 @@ class LoginController extends Controller
      * @var string
      */
     protected $redirectTo = '/post/list';
+
+    // 登录页改用 Inertia React 页面（POST /login 仍由 AuthenticatesUsers 处理）
+    public function showLoginForm()
+    {
+        return Inertia::render('Auth/Login');
+    }
 
     /**
      * Create a new controller instance.

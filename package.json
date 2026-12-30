@@ -25,10 +25,14 @@
         "@milkdown/react": "^7.28.1",
         "axios": "^1.19.0",
         "github-markdown-css": "^5.9.0",
+        "highlight.js": "^11.13.0",
+        "mdast-util-to-string": "^4.0.0",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
         "react-markdown": "^10.1.0",
         "remark-gfm": "^4.0.1",
-        "remark-github-blockquote-alert": "^2.1.1"
+        "remark-github-blockquote-alert": "^2.1.1",
+        "remark-parse": "^11.0.0",
+        "unified": "^11.0.5"
     }
 }

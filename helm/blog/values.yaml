@@ -87,7 +87,7 @@ ingress:
 #     -f values.local.yaml --set env.APP_KEY=base64:xxxx
 # ----------------------------------------------------------------------------
 env:
-  APP_NAME: Blog
+  APP_NAME: Yoga's log
   APP_ENV: local
   APP_DEBUG: "true"
   APP_URL: http://blog.localhost

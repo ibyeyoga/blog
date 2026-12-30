@@ -9,16 +9,19 @@ import '@milkdown/crepe/theme/common/style.css';
 import '@milkdown/crepe/theme/frame.css';
 import '@milkdown/crepe/theme/frame-dark.css';
 
-const darkMedia = window.matchMedia('(prefers-color-scheme: dark)');
+const currentTheme = () =>
+    document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'frame-dark' : 'frame';
 
 function EditorInner({ initialValue, onChange }) {
     const skipFirst = useRef(true);
     const crepeRef = useRef(null);
 
     useEffect(() => {
-        const onThemeChange = (e) => crepeRef.current?.setTheme(e.matches ? 'frame-dark' : 'frame');
-        darkMedia.addEventListener('change', onThemeChange);
-        return () => darkMedia.removeEventListener('change', onThemeChange);
+        const observer = new MutationObserver(() => {
+            crepeRef.current?.setTheme(currentTheme());
+        });
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme'] });
+        return () => observer.disconnect();
     }, []);
 
     useEditor((root) => {
@@ -26,7 +29,10 @@ function EditorInner({ initialValue, onChange }) {
             root,
             defaultValue: initialValue,
             preserveSource: true,
-            theme: darkMedia.matches ? 'frame-dark' : 'frame',
+            theme: currentTheme(),
+            features: {
+                [Crepe.Feature.Placeholder]: false,
+            },
             featureConfigs: {
                 [Crepe.Feature.Cursor]: { virtual: false },
             },
@@ -47,11 +53,9 @@ function EditorInner({ initialValue, onChange }) {
             <Milkdown />
             <style>{`
                 ${getCombinedDefaultCss()}
-                @media (prefers-color-scheme: dark) {
-                    .milkdown .editor .wechat-callout[style] { background-color: rgba(255, 255, 255, .06) !important; }
-                    .milkdown .editor .wechat-callout-header[style] { color: #c9d1d9 !important; }
-                    .milkdown .editor .wechat-callout p { color: #e6edf3; }
-                }
+                [data-bs-theme="dark"] .milkdown .editor .wechat-callout[style] { background-color: rgba(255, 255, 255, .06) !important; }
+                [data-bs-theme="dark"] .milkdown .editor .wechat-callout-header[style] { color: #c9d1d9 !important; }
+                [data-bs-theme="dark"] .milkdown .editor .wechat-callout p { color: #e6edf3; }
             `}</style>
         </>
     );

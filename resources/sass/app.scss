@@ -3,3 +3,86 @@
 
 // Bootstrap
 @import 'bootstrap/scss/bootstrap';
+
+// 页面切换过渡：Inertia 导航时内容容器按 component:url 重新挂载并淡入
+@keyframes page-enter {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.page-transition {
+    animation: page-enter .24s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page-transition {
+        animation: none;
+    }
+}
+
+// 深色主题：高亮主色改为紫色系（浅色主题保持默认蓝）
+[data-bs-theme="dark"] {
+    --bs-primary: #8957e5;
+    --bs-primary-rgb: 137, 87, 229;
+    --bs-primary-text-emphasis: #c9a6ff;
+    --bs-primary-bg-subtle: #2a1b45;
+    --bs-primary-border-subtle: #4c3080;
+    --bs-link-color: #b98cff;
+    --bs-link-hover-color: #d2b3ff;
+    --bs-link-color-rgb: 185, 140, 255;
+    --bs-link-hover-color-rgb: 210, 179, 255;
+    --bs-focus-ring-color: rgba(185, 140, 255, .25);
+
+    .btn-primary {
+        --bs-btn-color: #fff;
+        --bs-btn-hover-color: #fff;
+        --bs-btn-active-color: #fff;
+        --bs-btn-disabled-color: #fff;
+        --bs-btn-bg: #8957e5;
+        --bs-btn-border-color: #8957e5;
+        --bs-btn-hover-bg: #9b6df0;
+        --bs-btn-hover-border-color: #9b6df0;
+        --bs-btn-active-bg: #7744d4;
+        --bs-btn-active-border-color: #6e3dc9;
+        --bs-btn-disabled-bg: #8957e5;
+        --bs-btn-disabled-border-color: #8957e5;
+        --bs-btn-focus-shadow-rgb: 185, 140, 255;
+    }
+
+    .btn-outline-primary {
+        --bs-btn-color: #b98cff;
+        --bs-btn-border-color: #8957e5;
+        --bs-btn-hover-color: #fff;
+        --bs-btn-hover-bg: #8957e5;
+        --bs-btn-hover-border-color: #8957e5;
+        --bs-btn-active-color: #fff;
+        --bs-btn-active-bg: #7744d4;
+        --bs-btn-active-border-color: #6e3dc9;
+        --bs-btn-focus-shadow-rgb: 185, 140, 255;
+    }
+
+    .form-control:focus,
+    .form-select:focus,
+    .form-check-input:focus,
+    .btn-close:focus {
+        border-color: #a371f7;
+        box-shadow: 0 0 0 .25rem rgba(185, 140, 255, .25);
+    }
+
+    .form-check-input:checked {
+        background-color: #8957e5;
+        border-color: #8957e5;
+    }
+
+    .pagination {
+        --bs-pagination-active-bg: #8957e5;
+        --bs-pagination-active-border-color: #8957e5;
+        --bs-pagination-focus-box-shadow: 0 0 0 .25rem rgba(185, 140, 255, .25);
+    }
+}

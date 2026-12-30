@@ -10,7 +10,7 @@ const defaultModalSetting = {
 
 const NOOP = () => {}
 
-export const ConfirmModal = ({passThroughData = {}, onClick=NOOP, onConfirm = NOOP, onCancel = NOOP, loading = false, modalSetting = {}}) => {
+export default function ConfirmModal ({passThroughData = {}, onClick=NOOP, onConfirm = NOOP, onCancel = NOOP, loading = false, modalSetting = {}}) {
     const [isLoading, setIsLoading] = useState(false);
 
     const title = modalSetting.title ? modalSetting.title : defaultModalSetting.title;
